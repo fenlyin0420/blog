@@ -2,7 +2,21 @@
 // 上游没有的开关都放这里，升级 Fuwari 时只需处理 src/config.ts 的冲突，这个文件不受影响。
 // 代码里统一 `import { customConfig } from "../config.custom"`（相对路径，避免改动 tsconfig 别名）。
 
+import type { BannerCarouselConfig } from "./types/banner";
+
 export const customConfig = {
+	// banner 轮播：图片依次缓慢放大，再淡淡地交错淡出淡入，下沿用波浪裁切
+	bannerCarousel: {
+		enable: true,
+		interval: 9, // 每张停留秒数
+		zoom: 0.06, // 停留期间缓慢放大的比例（0.06 = 6%）
+		// 留空则退回 config.ts 里的单张 banner；每张可单独写 credit 覆盖站点默认版权信息
+		images: [
+			{ src: "/banner/banner-1.webp" },
+			{ src: "/banner/banner-2.webp" },
+			{ src: "/banner/banner-3.webp" },
+		],
+	} satisfies BannerCarouselConfig,
 	// 右侧边栏（站点统计 + 日历 + 文章目录）
 	rightSidebar: {
 		enable: true,

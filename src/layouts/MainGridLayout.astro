@@ -5,16 +5,16 @@ import Navbar from "@components/Navbar.astro";
 import SideBar from "@components/widget/SideBar.astro";
 import RightSidebar from "@components/custom/RightSidebar.astro";
 import Mascot from "@components/custom/Mascot.astro";
+import BannerCarousel from "@components/custom/BannerCarousel.astro";
+import BannerWave from "@components/custom/BannerWave.astro";
 import { customConfig } from "../config.custom";
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
-import ImageWrapper from "../components/misc/ImageWrapper.astro";
 import TOC from "../components/widget/TOC.astro";
 import { siteConfig } from "../config";
 import { pathsEqual, url } from "../utils/url-utils";
 import {
 	BANNER_HEIGHT,
-	BANNER_HEIGHT_EXTEND,
 	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
 } from "../constants/constants";
 import Layout from "./Layout.astro";
@@ -47,6 +47,18 @@ const mainPanelTop = siteConfig.banner.enable
 	? `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEIGHT}rem)`
 	: "5.5rem";
 
+// banner 轮播：配了多张图就走轮播，否则退回 config.ts 里的单张图
+const bannerCarousel = customConfig.bannerCarousel;
+const bannerSlides = (
+	bannerCarousel.enable && bannerCarousel.images.length > 0
+		? bannerCarousel.images
+		: [{ src: siteConfig.banner.src }]
+).map((slide) => ({
+	src: slide.src,
+	position: slide.position ?? siteConfig.banner.position,
+	credit: slide.credit,
+}));
+
 // 本项目在 Fuwari 上叠加的右栅：站点统计 / 日历 / 文章目录
 const hasRightSidebar = customConfig.rightSidebar.enable;
 
@@ -60,27 +72,26 @@ const heroSubtitle = isHomePage ? siteConfig.subtitle : heroMeta;
 
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
-<div id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" class:list={[""]}>
-    <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
+<div id="top-row" class="fixed inset-x-0 top-0 z-50 pointer-events-none max-w-[var(--page-width)] px-0 md:px-4 mx-auto">
+    <div id="navbar-wrapper" class="pointer-events-auto transition-all">
         <Navbar></Navbar>
     </div>
 </div>
 
 <!-- Banner -->
-{siteConfig.banner.enable && <div id="banner-wrapper" class={`absolute z-10 w-full transition duration-700 overflow-hidden`} style={`top: -${BANNER_HEIGHT_EXTEND}vh`}>
-    <ImageWrapper id="banner" alt="Banner image of the blog" class:list={["object-cover h-full transition duration-700 opacity-0 scale-105"]}
-                  src={siteConfig.banner.src} position={siteConfig.banner.position}
-    >
-    </ImageWrapper>
+{siteConfig.banner.enable && <div id="banner-wrapper" class={`absolute z-10 top-0 w-full transition duration-700 overflow-hidden`}>
+    <BannerCarousel
+        slides={bannerSlides}
+        interval={bannerCarousel.interval * 1000}
+        zoom={bannerCarousel.zoom}
+    />
 
-    <!-- 图片下沿渡到页面背景，避免硬边 -->
-    <div class="absolute inset-x-0 bottom-0 h-1/3 pointer-events-none"
-         style="background: linear-gradient(to bottom, transparent, var(--page-bg))"></div>
+    <!-- 下沿波浪放在 wrapper 上，首页和文章页的 banner 高度不同也都能用 -->
+    <BannerWave />
 
-    <!-- Hero 标题 -->
+    <!-- Hero 标题：始终居中在 banner 下部的 35vh 里，桌面端首页 banner 更高也不会偏上 -->
     {heroTitle && (
-        <div class="absolute inset-0 z-10 flex flex-col items-center justify-center px-5 text-center pointer-events-none"
-             style={`padding-top: ${BANNER_HEIGHT_EXTEND}vh`}>
+        <div class="absolute inset-x-0 bottom-0 h-[var(--banner-height)] z-10 flex flex-col items-center justify-center px-5 text-center pointer-events-none">
             {/* 不管换成什么图，白字都要能看清；用绯色调的轻晕影，不像灰色遮罩 */}
             <div class="absolute inset-0 -z-10"
                  style="background: radial-gradient(ellipse 65% 42% at 50% 58%, rgba(120,24,58,0.30), transparent 72%); mix-blend-mode: multiply"></div>
@@ -105,7 +116,7 @@ const heroSubtitle = isHomePage ? siteConfig.subtitle : heroMeta;
                                    "px-3 right-4 -top-[3.25rem] bg-black/60 hover:bg-black/70 h-9", {"hover:pr-9 active:bg-black/80": hasBannerLink}]}
             >
                 <Icon class="text-white/75 text-[1.25rem] mr-1" name="material-symbols:copyright-outline-rounded" ></Icon>
-                <div class="text-white/75 text-xs">{siteConfig.banner.credit.text}</div>
+                <div class="text-white/75 text-xs" data-credit-text>{siteConfig.banner.credit.text}</div>
                 <Icon class:list={["transition absolute text-[oklch(0.75_0.14_var(--hue))] right-4 text-[0.75rem] opacity-0",
                     {"group-hover:opacity-100": hasBannerLink}]}
                       name="fa6-solid:arrow-up-right-from-square">

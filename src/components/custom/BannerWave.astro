@@ -1,0 +1,82 @@
+---
+// 五层错速波浪：越靠后越高、越淡、越慢，拼成一圈滚动的海面
+const layers = [
+	{ baseline: 32, amplitude: 28, opacity: 0.16, duration: 34, reverse: false },
+	{ baseline: 44, amplitude: 30, opacity: 0.28, duration: 29, reverse: true },
+	{ baseline: 56, amplitude: 32, opacity: 0.44, duration: 25, reverse: false },
+	{ baseline: 68, amplitude: 34, opacity: 0.68, duration: 21, reverse: true },
+	{ baseline: 78, amplitude: 34, opacity: 1, duration: 18, reverse: false },
+];
+
+// 周期 720：SVG 宽 200%（两个完整周期），位移半格即无缝衔接
+const wavePath = (baseline: number, amplitude: number) => {
+	const crest = baseline - amplitude;
+	const trough = baseline + amplitude;
+	return `M0,${baseline} C120,${crest} 240,${crest} 360,${baseline} C480,${trough} 600,${trough} 720,${baseline} C840,${crest} 960,${crest} 1080,${baseline} C1200,${trough} 1320,${trough} 1440,${baseline} L1440,120 L0,120 Z`;
+};
+---
+
+<!-- banner 下沿：用页面背景色画出起伏的波浪边 -->
+<div class="banner-wave pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden">
+	{layers.map((layer, index) => (
+		<svg
+			class:list={[
+				"banner-wave-layer",
+				{ "banner-wave-layer-front": index === layers.length - 1 },
+			]}
+			viewBox="0 0 1440 120"
+			preserveAspectRatio="none"
+			aria-hidden="true"
+			style={`--wave-opacity: ${layer.opacity}; --wave-duration: ${layer.duration}s; --wave-direction: ${layer.reverse ? "reverse" : "normal"}`}
+		>
+			<path d={wavePath(layer.baseline, layer.amplitude)} />
+		</svg>
+	))}
+</div>
+
+<style>
+	.banner-wave {
+		height: clamp(3rem, 8vh, 6.5rem);
+	}
+	@media (max-width: 640px) {
+		.banner-wave {
+			height: clamp(2rem, 4.5vh, 3rem);
+		}
+		/* 窄屏只留前两层，太密会糊成一团 */
+		.banner-wave-layer:nth-child(-n + 3) {
+			display: none;
+		}
+	}
+
+	/* 每层都是容器两倍宽，里面正好两个完整周期，位移一格就是无缝循环 */
+	.banner-wave-layer {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 200%;
+		height: 100%;
+		fill: var(--page-bg);
+		opacity: var(--wave-opacity, 1);
+		animation: banner-wave-drift var(--wave-duration, 20s) linear infinite;
+		animation-direction: var(--wave-direction, normal);
+		will-change: transform;
+	}
+	.banner-wave-layer-front {
+		filter: drop-shadow(0 -4px 10px rgba(0, 0, 0, 0.12));
+	}
+
+	@keyframes banner-wave-drift {
+		from {
+			transform: translateX(0);
+		}
+		to {
+			transform: translateX(-50%);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.banner-wave-layer {
+			animation: none;
+		}
+	}
+</style>

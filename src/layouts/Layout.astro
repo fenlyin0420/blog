@@ -62,18 +62,10 @@ if (!lang) {
 	lang = `${siteConfig.lang}`;
 }
 const siteLang = lang.replace("_", "-");
-
-const bannerOffsetByPosition = {
-	top: `${BANNER_HEIGHT_EXTEND}vh`,
-	center: `${BANNER_HEIGHT_EXTEND / 2}vh`,
-	bottom: "0",
-};
-const bannerOffset =
-	bannerOffsetByPosition[siteConfig.banner.position || "center"];
 ---
 
 <!DOCTYPE html>
-<html lang={siteLang} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]"
+<html lang={siteLang} class:list={["bg-[var(--page-bg)] transition text-[14px] md:text-[16px]", {"navbar-at-top": enableBanner}]}
 	  data-overlayscrollbars-initialize
 >
 	<head>
@@ -160,33 +152,62 @@ const bannerOffset =
 </html>
 
 <style is:global define:vars={{
-	bannerOffset,
 	'banner-height-home': `${BANNER_HEIGHT_HOME}vh`,
 	'banner-height': `${BANNER_HEIGHT}vh`,
 }}>
 @tailwind components;
 @layer components {
-	.enable-banner.is-home #banner-wrapper {
-		@apply h-[var(--banner-height-home)] translate-y-[var(--banner-height-extend)]
-	}
+	/* banner 从页面顶端铺开，导航栏浮在它上面 */
 	.enable-banner #banner-wrapper {
+		@apply h-[var(--banner-height)]
+	}
+	.enable-banner.is-home #banner-wrapper {
 		@apply h-[var(--banner-height-home)]
 	}
-
-	.enable-banner.is-home #banner {
-		@apply h-[var(--banner-height-home)] translate-y-0
-	}
 	.enable-banner #banner {
-		@apply h-[var(--banner-height-home)] translate-y-[var(--bannerOffset)]
+		@apply h-full
 	}
 	.enable-banner.is-home #main-grid {
 		@apply translate-y-[var(--banner-height-extend)];
 	}
-	.enable-banner #top-row {
-		@apply h-[calc(var(--banner-height-home)_-_4.5rem)] transition-all duration-300
+
+	/* 导航栏：滚动后贴着顶边的半透明条，上边两个角不圆 */
+	#navbar .navbar-card {
+		background-color: color-mix(in oklab, var(--card-bg) 90%, transparent);
+		backdrop-filter: blur(12px);
+		border-radius: 0 0 var(--radius-large) var(--radius-large);
+		box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
 	}
-	.navbar-hidden {
-		@apply opacity-0 -translate-y-16
+	/* 页面顶端：透明地压在 banner 上，白字 */
+	.navbar-at-top #navbar .navbar-card {
+		background-color: transparent;
+		backdrop-filter: none;
+		box-shadow: none;
+	}
+	.navbar-at-top #navbar .btn-plain {
+		color: rgba(255, 255, 255, 0.92);
+	}
+	.navbar-at-top #navbar .btn-plain:hover {
+		color: #fff;
+	}
+	.navbar-at-top #navbar .navbar-brand {
+		color: #fff;
+		text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+	}
+	.navbar-at-top #navbar .navbar-external-icon {
+		color: rgba(255, 255, 255, 0.4);
+	}
+	.navbar-at-top #navbar #search-bar {
+		background-color: rgba(255, 255, 255, 0.16);
+	}
+	.navbar-at-top #navbar #search-bar svg {
+		color: rgba(255, 255, 255, 0.6);
+	}
+	.navbar-at-top #navbar #search-bar input {
+		color: rgba(255, 255, 255, 0.9);
+	}
+	.navbar-at-top #navbar #search-bar input::placeholder {
+		color: rgba(255, 255, 255, 0.6);
 	}
 }
 </style>
@@ -203,9 +224,7 @@ import {getHue, getStoredTheme, setHue, setTheme} from "../utils/setting-utils";
 import {pathsEqual, url} from "../utils/url-utils";
 import {
 	BANNER_HEIGHT,
-	BANNER_HEIGHT_HOME,
 	BANNER_HEIGHT_EXTEND,
-	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT
 } from "../constants/constants";
 import { siteConfig } from '../config';
 
@@ -366,6 +385,7 @@ function init() {
 	loadHue();
 	initCustomScrollbar();
 	showBanner();
+	updateNavbarState();
 }
 
 /* Load settings when entering the site */
@@ -387,19 +407,6 @@ const setup = () => {
 	window.swup.hooks.on('link:click', () => {
 		// Remove the delay for the first time page load
 		document.documentElement.style.setProperty('--content-delay', '0ms')
-
-		// prevent elements from overlapping the navbar
-		if (!bannerEnabled) {
-			return
-		}
-		let threshold = window.innerHeight * (BANNER_HEIGHT / 100) - 72 - 16
-		let navbar = document.getElementById('navbar-wrapper')
-		if (!navbar || !document.body.classList.contains('lg:is-home')) {
-			return
-		}
-		if (document.body.scrollTop >= threshold || document.documentElement.scrollTop >= threshold) {
-			navbar.classList.add('navbar-hidden')
-		}
 	})
 	window.swup.hooks.on('content:replace', initCustomScrollbar)
 	window.swup.hooks.on('visit:start', (visit: {to: {url: string}}) => {
@@ -429,6 +436,7 @@ const setup = () => {
 		if (heightExtend) {
 			heightExtend.classList.remove('hidden')
 		}
+		updateNavbarState()
 	});
 	window.swup.hooks.on('visit:end', (_visit: {to: {url: string}}) => {
 		setTimeout(() => {
@@ -453,8 +461,16 @@ if (window?.swup?.hooks) {
 
 let backToTopBtn = document.getElementById('back-to-top-btn');
 let toc = document.getElementById('toc-wrapper');
-let navbar = document.getElementById('navbar-wrapper')
+
+// 导航栏：页面顶端透明压在 banner 上，滚动后变成常驻的不透明条
+function updateNavbarState() {
+	const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop;
+	document.documentElement.classList.toggle('navbar-at-top', bannerEnabled && scrollTop < 8);
+}
+
 function scrollFunction() {
+	updateNavbarState()
+
 	let bannerHeight = window.innerHeight * (BANNER_HEIGHT / 100)
 
 	if (backToTopBtn) {
@@ -470,23 +486,6 @@ function scrollFunction() {
 			toc.classList.remove('toc-hide')
 		} else {
 			toc.classList.add('toc-hide')
-		}
-	}
-
-	if (!bannerEnabled) return
-	if (navbar) {
-		const NAVBAR_HEIGHT = 72
-		const MAIN_PANEL_EXCESS_HEIGHT = MAIN_PANEL_OVERLAPS_BANNER_HEIGHT * 16			// The height the main panel overlaps the banner
-
-		let bannerHeight = BANNER_HEIGHT
-		if (document.body.classList.contains('lg:is-home') && window.innerWidth >= 1024) {
-			bannerHeight = BANNER_HEIGHT_HOME
-		}
-		let threshold = window.innerHeight * (bannerHeight / 100) - NAVBAR_HEIGHT - MAIN_PANEL_EXCESS_HEIGHT - 16
-		if (document.body.scrollTop >= threshold || document.documentElement.scrollTop >= threshold) {
-			navbar.classList.add('navbar-hidden')
-		} else {
-			navbar.classList.remove('navbar-hidden')
 		}
 	}
 }

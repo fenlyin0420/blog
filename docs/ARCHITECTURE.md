@@ -64,12 +64,12 @@
 <PROJECT_ROOT>/
 ├── src/
 │   ├── config.ts              # 站点身份：标题、副标题、语言、主题色、banner、导航、资料卡
-│   ├── config.custom.ts       # 本项目独有的开关：右栅、统计起点、分类胶囊、看板娘
+│   ├── config.custom.ts       # 本项目独有的开关：右栅、统计起点、分类胶囊、看板娘、banner 轮播
 │   ├── content/
 │   │   ├── posts/<slug>/      # 文章：index.md + cover.webp（同目录存放该文资源）
 │   │   └── spec/about.md      # 「关于」页正文（含插画来源与版权说明）
 │   ├── layouts/
-│   │   ├── Layout.astro       # <html>、head、全局 CSS 变量、banner 变量
+│   │   ├── Layout.astro       # <html>、head、全局 CSS 变量、banner 变量、导航栏透明/吸顶状态
 │   │   └── MainGridLayout.astro  # 三栏网格 + banner hero + 右栅 + 看板娘挂载点
 │   ├── components/
 │   │   ├── custom/            # 本项目新增组件（见下表）
@@ -95,6 +95,8 @@
 | `custom/CategoryPills.astro` | 首页列表上方的分类筛选胶囊，跳归档页带 `?category=` 参数 |
 | `custom/RightSidebar.astro` | 右栏容器：统计 + 目录（文章页）+ 日历（非文章页） |
 | `custom/Mascot.astro` | 看板娘，左下角；宽屏贴留白显示全身立绘，窄屏退化成圆形头像按钮 |
+| `custom/BannerCarousel.astro` | banner 图片轮播：每张停留期间缓慢放大，再淡淡交错淡出淡入，单张时退化成静态大图 |
+| `custom/BannerWave.astro` | banner 下沿的波浪，五层错速横向流动，用页面背景色裁出起伏轮廓 |
 
 ---
 
@@ -201,9 +203,10 @@ Cloudflare 是成本最低的正解：请求在边缘就被响应，不落到大
 | 只发布不构建 | `./deploy-cf.sh --skip-build` |
 | 发到自建服务器 | `./deploy.sh` |
 | 回滚 | Cloudflare 面板 Deployments 里对任一历史部署点 Rollback，或用旧 commit 重新 `deploy-cf.sh` |
-| 换图 | 横幅 `src/assets/images/banner.webp`、头像 `avatar.webp`、看板娘 `public/mascot.webp`，替换后重新发布 |
+| 换图 | 横幅 `public/banner/`（`banner-1~3.webp`，原样输出不做二次压缩）、头像 `src/assets/images/avatar.webp`、看板娘 `public/mascot.webp`，替换后重新发布 |
+| 加轮播图 / 改切换节奏 | `src/config.custom.ts` 的 `bannerCarousel`：`images` 依次列图（`credit` 可单张覆盖署名），`interval` 是停留秒数，`zoom` 是停留期间的放大比例 |
 | 改站点名/副标题/主题色 | `src/config.ts` |
-| 改右栏、日历、看板娘开关 | `src/config.custom.ts` |
+| 改右栏、日历、看板娘、banner 轮播开关 | `src/config.custom.ts` |
 | 改导航 | `src/config.ts` 的 `navBarConfig` |
 | 同步上游 Fuwari | `git fetch upstream && git checkout main && git merge --ff-only upstream/main && git checkout dev && git merge main`，冲突按 `CUSTOMIZATION.md` 台账逐处解 |
 | 轮换 API Token | 新建 token → `echo '<token>' > ~/.cf-pages-token && chmod 600 ~/.cf-pages-token` → revoke 旧的 |

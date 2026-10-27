@@ -1,0 +1,166 @@
+---
+import type { BannerSlideConfig } from "../../types/banner";
+import ImageWrapper from "../misc/ImageWrapper.astro";
+
+interface Props {
+	slides: BannerSlideConfig[];
+	// 每张图停留时间（毫秒）
+	interval?: number;
+	// 停留期间缓慢放大的比例
+	zoom?: number;
+	class?: string;
+}
+
+const { slides, interval = 9000, zoom = 0.06, class: className } = Astro.props;
+
+const isCarousel = slides.length > 1;
+const duration = isCarousel ? interval : 0;
+---
+
+<div
+	id="banner"
+	class:list={[
+		"relative w-full h-full overflow-hidden transition duration-700 opacity-0 scale-105",
+		className,
+	]}
+	data-interval={interval}
+	style={`--banner-slide-duration: ${duration}ms; --banner-slide-zoom: ${1 + zoom}`}
+>
+	{slides.map((slide, index) => (
+		<div
+			class:list={[
+				"banner-slide absolute inset-0",
+				{ "is-visible": index === 0, "is-zooming": isCarousel && index === 0 },
+			]}
+			data-credit-text={slide.credit?.text}
+			data-credit-url={slide.credit?.url}
+		>
+			{slide.src.startsWith("/") ? (
+				/* public 下的图直接原样输出，首张预加载、其余延迟 */
+				<img
+					src={slide.src}
+					alt={`Banner image ${index + 1}`}
+					class="w-full h-full object-cover"
+					style={`object-position: ${slide.position || "center"}`}
+					loading="eager"
+					fetchpriority={index === 0 ? "high" : "low"}
+					decoding="async"
+				/>
+			) : (
+				<ImageWrapper
+					src={slide.src}
+					position={slide.position}
+					class="w-full h-full"
+					alt={`Banner image ${index + 1}`}
+				/>
+			)}
+		</div>
+	))}
+</div>
+
+<style>
+	.banner-slide {
+		opacity: 0;
+		transition: opacity 1.6s ease-in-out;
+		will-change: opacity, transform;
+	}
+	.banner-slide.is-visible {
+		opacity: 1;
+	}
+	.banner-slide.is-zooming {
+		animation: banner-slide-zoom var(--banner-slide-duration) linear both;
+	}
+
+	@keyframes banner-slide-zoom {
+		from {
+			transform: scale(1);
+		}
+		to {
+			transform: scale(var(--banner-slide-zoom));
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.banner-slide.is-zooming {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	function applyBannerCredit(slide: HTMLElement) {
+		const anchor = document.getElementById("banner-credit");
+		const textEl = anchor?.querySelector<HTMLElement>("[data-credit-text]");
+		if (!anchor || !textEl || !textEl.dataset.defaultText) return;
+		const url = slide.dataset.creditUrl || textEl.dataset.defaultUrl;
+		textEl.textContent = slide.dataset.creditText || textEl.dataset.defaultText;
+		if (url) {
+			anchor.setAttribute("href", url);
+			anchor.setAttribute("target", "_blank");
+		} else {
+			anchor.removeAttribute("href");
+			anchor.removeAttribute("target");
+		}
+	}
+
+	function initBannerCarousel() {
+		const root = document.getElementById("banner");
+		if (!root || root.dataset.carousel === "on") return;
+		const slides = Array.from(
+			root.querySelectorAll<HTMLElement>(".banner-slide"),
+		);
+		if (slides.length < 2) return;
+		root.dataset.carousel = "on";
+
+		// 记住站点默认的版权信息，轮到没有单独标注的图时回退到它
+		const textEl = document.querySelector<HTMLElement>(
+			"#banner-credit [data-credit-text]",
+		);
+		if (textEl && !textEl.dataset.defaultText) {
+			textEl.dataset.defaultText = textEl.textContent || "";
+			textEl.dataset.defaultUrl =
+				document.getElementById("banner-credit")?.getAttribute("href") || "";
+		}
+
+		const interval = Number(root.dataset.interval) || 9000;
+		let index = Math.max(
+			0,
+			slides.findIndex((slide) => slide.classList.contains("is-visible")),
+		);
+		let timer: number | undefined;
+
+		const show = (next: number) => {
+			if (next === index) return;
+			slides[index]?.classList.remove("is-visible");
+			const slide = slides[next];
+			// 重排一次，让缓慢放大的动画从头开始
+			slide.classList.remove("is-zooming");
+			void slide.offsetWidth;
+			slide.classList.add("is-zooming", "is-visible");
+			index = next;
+			applyBannerCredit(slide);
+		};
+
+		const start = () => {
+			window.clearInterval(timer);
+			timer = window.setInterval(
+				() => show((index + 1) % slides.length),
+				interval,
+			);
+		};
+
+		applyBannerCredit(slides[index]);
+		start();
+
+		document.addEventListener("visibilitychange", () => {
+			if (document.hidden) window.clearInterval(timer);
+			else start();
+		});
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initBannerCarousel);
+	} else {
+		initBannerCarousel();
+	}
+</script>

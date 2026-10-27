@@ -1,0 +1,86 @@
+---
+// 看板娘：固定左下角。
+//  - 视口 ≥1760px（页面 100rem 之外还有留白）：贴左侧留白显示全身立绘，不挡内容
+//  - 更窄：退化成圆形头像按钮，同样不挡正文
+// 点一下换一句。图片在 public/mascot.webp。
+import { customConfig } from "../../config.custom";
+
+const { enable, image, lines } = customConfig.mascot;
+---
+
+{
+	enable && (
+		<mascot-bubble
+			id="mascot"
+			class="hidden md:block fixed bottom-0 z-40 select-none left-4 min-[1760px]:left-[calc((100vw-var(--page-width))/2-9.5rem)]"
+		>
+			<div class="flex flex-col items-start gap-2">
+				<div
+					id="mascot-bubble"
+					class="card-base px-3 py-2 text-sm max-w-[14rem] leading-relaxed transition-all duration-300 opacity-0 translate-y-1 pointer-events-none"
+				>
+					点我一下
+				</div>
+				<button
+					type="button"
+					id="mascot-button"
+					aria-label="看板娘"
+					class="transition-transform duration-300 hover:-translate-y-1 active:scale-95"
+					data-lines={JSON.stringify(lines)}
+				>
+					{/* 宽屏：全身立绘 */}
+					<img
+						src={image}
+						alt="看板娘"
+						class="hidden min-[1760px]:block w-[7.5rem] h-auto drop-shadow-[0_8px_24px_rgba(120,24,58,0.25)]"
+					/>
+					{/* 窄屏：圆形头像 */}
+					<img
+						src={image}
+						alt="看板娘"
+						class="block min-[1760px]:hidden w-14 h-14 rounded-full object-cover object-top border-2 border-white/80 shadow-lg mb-4"
+					/>
+				</button>
+			</div>
+		</mascot-bubble>
+	)
+}
+
+<script>
+	class MascotBubble extends HTMLElement {
+		lines: string[] = [];
+		index = 0;
+		timer: number | undefined;
+
+		connectedCallback() {
+			const button = this.querySelector<HTMLButtonElement>("#mascot-button");
+			const bubble = this.querySelector<HTMLDivElement>("#mascot-bubble");
+			if (!button || !bubble) return;
+
+			this.lines = JSON.parse(button.dataset.lines ?? "[]");
+			if (this.lines.length === 0) return;
+
+			// 进页面先自己说一句，几秒后收起
+			this.index = Math.floor(Math.random() * this.lines.length);
+			this.show(bubble);
+
+			button.addEventListener("click", () => {
+				this.index = (this.index + 1) % this.lines.length;
+				this.show(bubble);
+			});
+		}
+
+		show(bubble: HTMLDivElement) {
+			window.clearTimeout(this.timer);
+			bubble.textContent = this.lines[this.index];
+			bubble.classList.remove("opacity-0", "translate-y-1");
+			this.timer = window.setTimeout(() => {
+				bubble.classList.add("opacity-0", "translate-y-1");
+			}, 6000);
+		}
+	}
+
+	if (!customElements.get("mascot-bubble")) {
+		customElements.define("mascot-bubble", MascotBubble);
+	}
+</script>

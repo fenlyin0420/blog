@@ -14,4 +14,5 @@ export const BANNER_HEIGHT_HOME = BANNER_HEIGHT + BANNER_HEIGHT_EXTEND;
 export const MAIN_PANEL_OVERLAPS_BANNER_HEIGHT = 3.5;
 
 // Page width: rem
-export const PAGE_WIDTH = 75;
+// 参考站用 100rem（Fuwari 默认 75rem），三栏布局需要更宽
+export const PAGE_WIDTH = 100;

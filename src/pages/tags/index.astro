@@ -1,0 +1,25 @@
+---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import WidgetLayout from "@components/widget/WidgetLayout.astro";
+import { getTagList } from "@utils/content-utils";
+import { getTagUrl } from "@utils/url-utils";
+
+const tags = (await getTagList()).sort((a, b) => b.count - a.count);
+---
+
+<MainGridLayout title={i18n(I18nKey.tags)}>
+	<WidgetLayout id="tags-page" name={i18n(I18nKey.tags)}>
+		<div class="flex flex-wrap gap-2 pb-3">
+			{
+				tags.map((tag) => (
+					<a href={getTagUrl(tag.name)} class="btn-regular rounded-lg px-3 py-1.5 text-sm active:scale-95 transition-transform inline-flex items-center gap-1.5">
+						#{tag.name}
+						<span class="text-neutral-400 dark:text-neutral-500 tabular-nums">{tag.count}</span>
+					</a>
+				))
+			}
+		</div>
+	</WidgetLayout>
+</MainGridLayout>

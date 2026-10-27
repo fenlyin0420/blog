@@ -1,0 +1,60 @@
+---
+import { getCollection } from "astro:content";
+import { Icon } from "astro-icon/components";
+import WidgetLayout from "@components/widget/WidgetLayout.astro";
+import { customConfig } from "../../config.custom";
+
+// 站点统计：全部在构建期算好，页面运行时零开销。
+const posts = await getCollection("posts", ({ data }) =>
+	import.meta.env.PROD ? data.draft !== true : true,
+);
+
+let totalWords = 0;
+for (const post of posts) {
+	const { remarkPluginFrontmatter } = await post.render();
+	totalWords += Number(remarkPluginFrontmatter.words ?? 0);
+}
+
+const categories = new Set(posts.map((post) => post.data.category).filter(Boolean));
+const tags = new Set(posts.flatMap((post) => post.data.tags ?? []));
+
+const startDate = new Date(customConfig.siteStartDate);
+const uptimeDays = Math.max(
+	1,
+	Math.floor((Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24)),
+);
+
+const latest = posts
+	.reduce<Date | null>((acc, post) => {
+		const date = new Date(post.data.updated ?? post.data.published);
+		return !acc || date > acc ? date : acc;
+	}, null);
+const daysSinceLatest = latest
+	? Math.floor((Date.now() - latest.getTime()) / (1000 * 60 * 60 * 24))
+	: 0;
+
+const rows = [
+	{ icon: "fa6-regular:file-lines", label: "文章", value: String(posts.length) },
+	{ icon: "fa6-regular:folder-open", label: "分类", value: String(categories.size) },
+	{ icon: "fa6-solid:tags", label: "标签", value: String(tags.size) },
+	{ icon: "material-symbols:counter-1-outline-rounded", label: "总字数", value: totalWords.toLocaleString("en-US") },
+	{ icon: "fa6-regular:calendar", label: "运行时长", value: `${uptimeDays} 天` },
+	{ icon: "fa6-solid:arrow-trend-up", label: "最后活动", value: daysSinceLatest === 0 ? "今天" : `${daysSinceLatest} 天前` },
+];
+---
+
+<WidgetLayout id="site-stats" name="站点统计" class="onload-animation">
+	<div class="flex flex-col gap-1 pb-2">
+		{
+			rows.map((row) => (
+				<div class="flex items-center justify-between py-1.5 transition">
+					<div class="flex items-center gap-2 text-neutral-500 dark:text-neutral-400">
+						<Icon name={row.icon} class="text-[1.1rem] text-[var(--primary)]" />
+						<span>{row.label}</span>
+					</div>
+					<span class="font-bold text-neutral-900 dark:text-neutral-100 tabular-nums">{row.value}</span>
+				</div>
+			))
+		}
+	</div>
+</WidgetLayout>

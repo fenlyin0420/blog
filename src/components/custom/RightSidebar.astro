@@ -1,0 +1,33 @@
+---
+import type { MarkdownHeading } from "astro";
+import TOC from "@components/widget/TOC.astro";
+import WidgetLayout from "@components/widget/WidgetLayout.astro";
+import { customConfig } from "../../config.custom";
+import SideCalendar from "./SideCalendar.astro";
+import SiteStats from "./SiteStats.astro";
+
+interface Props {
+	class?: string;
+	headings?: MarkdownHeading[];
+}
+
+const { class: className, headings = [] } = Astro.props;
+const hasToc = headings.length > 0;
+---
+
+<div
+	id="right-sidebar"
+	class:list={[className, "w-full flex flex-col gap-4"]}
+>
+	<div class="flex flex-col gap-4 sticky top-4">
+		{customConfig.rightSidebar.showSiteStats && <SiteStats />}
+		{hasToc && (
+			<WidgetLayout id="toc" name="目录" class="onload-animation">
+				<TOC headings={headings} class="pb-2" />
+			</WidgetLayout>
+		)}
+		{!hasToc && customConfig.rightSidebar.showCalendar && <SideCalendar />}
+		{/* TOC 的脚本按 `#toc` 选择器找锚点，Swup 也要求它存在，所以每个页面都保留一个 */}
+		{!hasToc && <div id="toc" class="hidden"></div>}
+	</div>
+</div>

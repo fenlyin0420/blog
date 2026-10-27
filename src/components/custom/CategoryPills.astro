@@ -1,0 +1,32 @@
+---
+import { getCategoryList } from "@utils/content-utils";
+import { getCategoryUrl } from "@utils/url-utils";
+import { customConfig } from "../../config.custom";
+
+// 首页文章列表上方的分类筛选胶囊，点击后跳到归档页的筛选视图。
+const categories = (await getCategoryList())
+	.sort((a, b) => b.count - a.count)
+	.slice(0, customConfig.categoryPills.maxCount);
+---
+
+{
+	customConfig.categoryPills.enable && categories.length > 0 && (
+		<div class="flex flex-wrap gap-2 mb-4 onload-animation">
+			<a
+				href="/archive/"
+				class="btn-regular rounded-lg px-3 py-1.5 text-sm font-medium active:scale-95 transition-transform"
+			>
+				全部
+			</a>
+			{categories.map((category) => (
+				<a
+					href={getCategoryUrl(category.name)}
+					class="btn-regular rounded-lg px-3 py-1.5 text-sm font-medium active:scale-95 transition-transform inline-flex items-center gap-1.5"
+				>
+					{category.name}
+					<span class="text-neutral-400 dark:text-neutral-500 tabular-nums">{category.count}</span>
+				</a>
+			))}
+		</div>
+	)
+}

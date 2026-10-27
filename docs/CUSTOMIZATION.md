@@ -1,5 +1,7 @@
 # 本仓库相对上游 Fuwari 的改动台账
 
+> 站点整体架构、构建与部署链路见 [`ARCHITECTURE.md`](./ARCHITECTURE.md)。
+
 本仓库是 [Fuwari](https://github.com/saicaca/fuwari) 的二次开发，目标是「参考站的视觉效果 + 我们自己的内容」。
 分支约定：
 

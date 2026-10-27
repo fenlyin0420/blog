@@ -1,9 +1,10 @@
 ---
 import type { MarkdownHeading } from "astro";
+import Announcement from "../custom/Announcement.astro";
+import MusicPlayer from "../custom/MusicPlayer.astro";
 import Categories from "./Categories.astro";
 import Profile from "./Profile.astro";
 import Tag from "./Tags.astro";
-import { customConfig } from "../../config.custom";
 
 interface Props {
 	class?: string;
@@ -15,12 +16,9 @@ const className = Astro.props.class;
 <div id="sidebar" class:list={[className, "w-full"]}>
     <div class="flex flex-col w-full gap-4 mb-4">
         <Profile></Profile>
+        <Announcement class="onload-animation" style="animation-delay: 150ms"></Announcement>
+        <MusicPlayer class="onload-animation" style="animation-delay: 200ms"></MusicPlayer>
+        <Categories class="onload-animation" style="animation-delay: 250ms"></Categories>
+        <Tag class="onload-animation" style="animation-delay: 300ms"></Tag>
     </div>
-    {/* 右栅开启时，左栅只留资料卡，分类/标签移到导航页，与参考站一致 */}
-    {!customConfig.rightSidebar.enable && (
-    <div id="sidebar-sticky" class="transition-all duration-700 flex flex-col w-full gap-4 top-4 sticky top-4">
-        <Categories class="onload-animation" style="animation-delay: 150ms"></Categories>
-        <Tag class="onload-animation" style="animation-delay: 200ms"></Tag>
-    </div>
-    )}
 </div>

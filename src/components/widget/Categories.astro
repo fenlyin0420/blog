@@ -8,9 +8,10 @@ import WidgetLayout from "./WidgetLayout.astro";
 const categories = await getCategoryList();
 
 const COLLAPSED_HEIGHT = "7.5rem";
-const COLLAPSE_THRESHOLD = 5;
+// 折叠后正好露出 3 行（每行 h-10），与参考站一致
+const COLLAPSE_THRESHOLD = 3;
 
-const isCollapsed = categories.length >= COLLAPSE_THRESHOLD;
+const isCollapsed = categories.length > COLLAPSE_THRESHOLD;
 
 interface Props {
 	class?: string;

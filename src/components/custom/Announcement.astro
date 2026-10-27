@@ -1,0 +1,72 @@
+---
+import { Icon } from "astro-icon/components";
+import { customConfig } from "../../config.custom";
+import WidgetLayout from "../widget/WidgetLayout.astro";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+const { class: className, style } = Astro.props;
+
+const { enable, title, content, link, dismissible, version } =
+	customConfig.announcement;
+const storageKey = `announcement-dismissed:${version}`;
+---
+
+{
+	enable && (
+		<WidgetLayout
+			id="announcement"
+			name={title}
+			class={className}
+			style={style}
+		>
+			<div data-announcement-card class="flex flex-col gap-3 pb-3">
+				<p class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 whitespace-pre-line m-0">
+					{content}
+				</p>
+				<div class="flex items-center justify-between gap-2">
+					{link.url && (
+						<a
+							href={link.url}
+							class="btn-regular rounded-lg h-8 px-3 text-sm active:scale-95"
+						>
+							{link.text}
+						</a>
+					)}
+					{dismissible && (
+						<button
+							type="button"
+							data-announcement-close
+							aria-label="关闭公告"
+							title="关闭公告"
+							class="btn-plain rounded-lg h-8 w-8 ml-auto active:scale-90"
+						>
+							<Icon name="fa6-solid:xmark" class="text-[0.7rem]" />
+						</button>
+					)}
+				</div>
+			</div>
+		</WidgetLayout>
+	)
+}
+
+{/* 关闭状态要在首帧就生效，所以用 is:inline 紧跟卡片执行 */}
+<script is:inline define:vars={{ storageKey }}>
+	(() => {
+		const inner = document.querySelector("[data-announcement-card]");
+		const card = inner?.closest("widget-layout") ?? inner;
+		if (!card) return;
+		if (localStorage.getItem(storageKey) === "1") {
+			card.remove();
+			return;
+		}
+		card
+			.querySelector("[data-announcement-close]")
+			?.addEventListener("click", () => {
+				localStorage.setItem(storageKey, "1");
+				card.remove();
+			});
+	})();
+</script>

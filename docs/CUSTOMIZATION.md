@@ -16,17 +16,20 @@
 | 类型 | 路径 | 说明 |
 | --- | --- | --- |
 | 本地配置 | `src/config.ts` | 站点名/副标题/语言/hue 345/横幅/导航/资料卡/许可证 |
-| 纯新增 | `src/config.custom.ts` | 上游没有的开关：右栅、统计起点、分类胶囊。升级时不受影响 |
+| 纯新增 | `src/config.custom.ts` | 上游没有的开关：右栅、统计起点、公告、音乐、分类胶囊、看板娘。升级时不受影响 |
+| 纯新增 | `src/components/custom/Announcement.astro` | 左栏公告卡，可关闭（localStorage 记住，改 `version` 后重新展示） |
+| 纯新增 | `src/components/custom/MusicPlayer.astro` | 左栏音乐卡：每首曲目带封面（未配封面用音符占位），播放时封面旋转；单曲/列表播放、进度拖动与方向键微调、三态循环；列表行显示歌名 + 歌手；构建时找不到音频的曲目自动跳过 |
 | 纯新增 | `src/components/custom/SiteStats.astro` | 站点统计（文章/分类/标签/总字数/运行时长/最后活动），构建期算好 |
 | 纯新增 | `src/components/custom/SideCalendar.astro` | 侧边日历，自定义元素，按月翻页，有文章的日期可点 |
 | 纯新增 | `src/components/custom/CategoryPills.astro` | 首页列表上方的分类筛选胶囊，跳归档页筛选 |
 | 纯新增 | `src/components/custom/RightSidebar.astro` | 右栅容器：统计 + 目录（有标题时）+ 日历（无目录时） |
 | 纯新增 | `src/pages/tags/index.astro`、`src/pages/categories/index.astro` | 上游没有标签/分类索引页，导航需要 |
 | 加性改动 | `src/layouts/MainGridLayout.astro` | ① 三栅网格（左 17.5rem / 中自适应 / 右 19rem）② banner 上的 Hero 标题与署名徽章 ③ 图片下沿过渡 ④ 右栅挂载；上游的悬浮 TOC 在右栅开启时关闭 |
-| 加性改动 | `src/layouts/Layout.astro` | 放开「文章封面作为 banner」（上游有 TODO 强制回退到站点 banner） |
+| 加性改动 | `src/layouts/Layout.astro` | 放开「文章封面作为 banner」（上游有 TODO 强制回退到站点 banner）；去掉上游 `#sidebar-sticky` 的 banner 偏移（左栅改成随页面滚动） |
 | 加性改动 | `src/pages/[...page].astro` | 首页插入分类胶囊（仅第一页） |
 | 加性改动 | `src/pages/posts/[...slug].astro` | 向布局传 `heroMeta`（发布日期 · 字数 · 阅读时长） |
-| 加性改动 | `src/components/widget/SideBar.astro` | 右栅开启时左栅只留资料卡，分类/标签移到导航页，与参考站一致 |
+| 加性改动 | `src/components/widget/SideBar.astro` | 左栅顺序改为 资料卡 / 公告 / 音乐 / 分类 / 标签，取消 sticky（卡片总高超过一屏） |
+| 加性改动 | `src/components/widget/Categories.astro`、`Tags.astro` | 折叠阈值下调（分类 >3、标签 >8），收起的卡片带「••• 更多」展开 |
 | 加性改动 | `src/constants/constants.ts` | `PAGE_WIDTH` 75 → 100rem，三栏需要更宽 |
 | 加性改动 | `astro.config.mjs` | `site` 由 `SITE_URL` 环境变量注入，仓库里不写真实域名/IP |
 | 部署 | `deploy-cf.sh` | **主用**：Cloudflare Pages 直传（构建 + wrangler 上传）。token 读 `~/.cf-pages-token` 或环境变量，仓库里不存 |
@@ -48,6 +51,9 @@
 
 - 文章在 `src/content/posts/<slug>/index.md`，frontmatter 用 Fuwari 的格式（`title/published/description/tags/category/draft/image`）。
 - 图片占位在 `src/assets/images/`：`banner.png`（首页与文章页横幅）、`avatar.png`（资料卡头像），换成实际插画即可，尺寸建议横幅 ≥ 2400×1350。
+- 音乐在 `public/music/`，曲目清单写在 `src/config.custom.ts` 的 `music.tracks`（`src` 是 `/music/<文件名>`）；同名文件不存在或没登记的曲目不会出现在播放器里。
+- 曲目封面放 `public/music/covers/`，在 `music.tracks[].cover` 填 `/music/covers/<文件名>`；不填则显示音符图标占位。能播但不显示歌手时，`artist` 留空会回退成「未知歌手」。
+- 公告文案在 `src/config.custom.ts` 的 `announcement`，改完想重新推送给已关闭的用户，就把 `version` 加一。
 
 ## 已知未做
 

@@ -22,7 +22,7 @@ export const customConfig = {
 		enable: true,
 		image: "/mascot.webp",
 		lines: [
-			"欢迎来到绯雪札记，随便逛逛。",
+			"欢迎来到风凌札记，随便逛逛。",
 			"左上角可以换主题色，试试别的色号。",
 			"文章都能用 Ctrl+F 搜，也可以点放大镜。",
 			"笔记写多了，自然就成了博客。",

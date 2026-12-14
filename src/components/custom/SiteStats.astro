@@ -52,9 +52,34 @@ const rows = [
 						<Icon name={row.icon} class="text-[1.1rem] text-[var(--primary)]" />
 						<span>{row.label}</span>
 					</div>
-					<span class="font-bold text-neutral-900 dark:text-neutral-100 tabular-nums">{row.value}</span>
+					<span
+						class="font-bold text-neutral-900 dark:text-neutral-100 tabular-nums"
+						data-site-uptime={row.label === "运行时长" ? "" : undefined}
+						data-start-date={row.label === "运行时长" ? customConfig.siteStartDate : undefined}
+					>{row.value}</span>
 				</div>
 			))
 		}
 	</div>
 </WidgetLayout>
+
+<script>
+	function updateSiteUptime() {
+		const today = new Date();
+		const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+
+		document.querySelectorAll<HTMLElement>("[data-site-uptime]").forEach((element) => {
+			const startDate = element.dataset.startDate;
+			if (!startDate) return;
+
+			const [year, month, day] = startDate.split("-").map(Number);
+			const startUtc = Date.UTC(year, month - 1, day);
+			const days = Math.max(1, Math.floor((todayUtc - startUtc) / 86_400_000));
+			element.textContent = `${days} 天`;
+		});
+	}
+
+	updateSiteUptime();
+	document.addEventListener("astro:page-load", updateSiteUptime);
+	window.setInterval(updateSiteUptime, 60 * 60 * 1000);
+</script>

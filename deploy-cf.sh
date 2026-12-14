@@ -5,7 +5,6 @@
 #   ./deploy-cf.sh              # 构建 + 上传
 #   ./deploy-cf.sh --skip-build # 只上传现有 dist/
 #
-# 需要两个环境变量（放在 .deploy.env，已 gitignore）或 token 文件：
 #   CLOUDFLARE_API_TOKEN   带 Account: Cloudflare Pages: Edit 的 token
 #   CLOUDFLARE_ACCOUNT_ID  账号 ID
 # 没设 CLOUDFLARE_API_TOKEN 时，会读 $CF_TOKEN_FILE（默认 ~/.cf-pages-token，建议 chmod 600）。
@@ -17,9 +16,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-if [[ -f .deploy.env ]]; then
+if [[ -f .deploy-cf.env ]]; then
 	# shellcheck disable=SC1091
-	source .deploy.env
+	source .deploy-cf.env
 fi
 
 if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]]; then

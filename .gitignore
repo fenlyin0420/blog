@@ -30,5 +30,6 @@ yarn.lock
 .idea
 *.iml
 
-# 部署配置（含真实域名/主机/账号，绝不入库）
+# 部署配置
 .deploy.env
+.deploy-cf.env

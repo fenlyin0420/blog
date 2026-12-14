@@ -19,7 +19,7 @@
 | 纯新增 | `src/config.custom.ts` | 上游没有的开关：右栅、统计起点、公告、音乐、分类胶囊、看板娘、banner 轮播。升级时不受影响 |
 | 纯新增 | `src/components/custom/Announcement.astro` | 左栏公告卡，可关闭（localStorage 记住，改 `version` 后重新展示） |
 | 纯新增 | `src/components/custom/MusicPlayer.astro` | 左栏音乐卡：每首曲目带封面（未配封面用音符占位），播放时封面旋转；单曲/列表播放、进度拖动与方向键微调、三态循环；列表行显示歌名 + 歌手；构建时找不到音频的曲目自动跳过 |
-| 纯新增 | `src/components/custom/SiteStats.astro` | 站点统计（文章/分类/标签/总字数/运行时长/最后活动），构建期算好 |
+| 纯新增 | `src/components/custom/SiteStats.astro` | 站点统计（文章/分类/标签/总字数/运行时长），构建期算好 |
 | 纯新增 | `src/components/custom/SideCalendar.astro` | 侧边日历，自定义元素，按月翻页，有文章的日期可点 |
 | 纯新增 | `src/components/custom/CategoryPills.astro` | 首页列表上方的分类筛选胶囊，跳归档页筛选 |
 | 纯新增 | `src/components/custom/RightSidebar.astro` | 右栅容器：统计 + 目录（有标题时）+ 日历（无目录时） |

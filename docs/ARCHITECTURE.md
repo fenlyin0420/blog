@@ -90,7 +90,7 @@
 
 | 组件 | 作用 |
 | --- | --- |
-| `custom/SiteStats.astro` | 右栏站点统计：文章数/分类数/标签数/总字数/运行时长/最后活动，构建期算好 |
+| `custom/SiteStats.astro` | 右栏站点统计：文章数/分类数/标签数/总字数/运行时长，构建期算好 |
 | `custom/SideCalendar.astro` | 右栏日历，自定义元素 `<side-calendar>`，按月翻页，有文章的日期可点进文章 |
 | `custom/CategoryPills.astro` | 首页列表上方的分类筛选胶囊，跳归档页带 `?category=` 参数 |
 | `custom/RightSidebar.astro` | 右栏容器：统计 + 目录（文章页）+ 日历（非文章页） |

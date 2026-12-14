@@ -6,6 +6,8 @@
 #   ./deploy.sh --skip-build # 只上传现有 dist/
 #
 # 机器相关的配置放在 .deploy.env（已 gitignore，不进仓库），字段见 .deploy.env.example。
+# DEPLOY_HOST 应指向部署用户的 ssh 别名（如 cloud124-deploy）：
+# 站点目录归该用户所有，上传全程免 sudo。
 
 set -euo pipefail
 
@@ -56,10 +58,12 @@ echo "==> 上传到 $DEPLOY_HOST:$DEPLOY_DIR"
 rsync -az --delete --info=stats1 dist/ "$DEPLOY_HOST:/tmp/blog-dist/"
 
 ssh "$DEPLOY_HOST" "set -e
-	sudo mkdir -p '$DEPLOY_DIR'
-	sudo rsync -a --delete /tmp/blog-dist/ '$DEPLOY_DIR/'
-	sudo chown -R www-data:www-data '$DEPLOY_DIR'
-	sudo chmod -R a+rX '$DEPLOY_DIR'
+	mkdir -p '$DEPLOY_DIR'
+	rsync -a --delete /tmp/blog-dist/ '$DEPLOY_DIR/'
+	# 站点目录是 setgid 共享组（deploy + fenlyin 同组可写）；
+	# rsync -a 会用源端权限覆盖目标，每次部署后重打组写位和 setgid
+	chmod -R a+rX,g+w '$DEPLOY_DIR'
+	find '$DEPLOY_DIR' -type d -exec chmod g+s {} +
 	rm -rf /tmp/blog-dist
 "
 
